@@ -14,6 +14,7 @@ All notable changes to Puddi are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- `pud fmt` rejects mixed package-directory and `.pud` file operands instead of silently ignoring the extra operands. [#10](https://github.com/puddi-lang/puddi/issues/10)
 - The todo example returns a failing exit status when `todos.json` cannot be loaded. [#20](https://github.com/puddi-lang/puddi/issues/20)
 - `std.fs.create_dir` reports an error when a path component is an existing regular file instead of silently succeeding. [#19](https://github.com/puddi-lang/puddi/issues/19)
 - `pud add --name` requires a value instead of silently defaulting.

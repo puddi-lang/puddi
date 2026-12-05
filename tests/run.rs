@@ -198,3 +198,96 @@ fn todo_example_reports_load_failure() {
     assert!(text.contains("error:"), "{text}");
     assert!(text.contains("not found"), "{text}");
 }
+
+const FMT_UNFORMATTED: &str = "fn main() {\n        print(\"pkg\")\n}\n";
+const FMT_FORMATTED: &str = "fn main() {\n    print(\"pkg\")\n}\n";
+const FMT_FORMS: &str = "pass either a single package directory or one or more .pud files";
+
+fn fmt_tmp(tag: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("puddi-fmt-{}-{}", tag, std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn fmt_pkg(dir: &std::path::Path, name: &str) -> std::path::PathBuf {
+    let pkg = dir.join(name);
+    std::fs::create_dir_all(pkg.join("src")).unwrap();
+    let manifest = format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\npuddi = \"0.1\"\n");
+    std::fs::write(pkg.join("pud.toml"), manifest).unwrap();
+    std::fs::write(pkg.join("src").join("main.pud"), FMT_UNFORMATTED).unwrap();
+    pkg
+}
+
+#[test]
+fn fmt_rejects_mixed_package_and_file_operands() {
+    let dir = fmt_tmp("mixed");
+    let pkg = fmt_pkg(&dir, "pkg");
+    let extra = dir.join("extra.pud");
+    std::fs::write(&extra, FMT_UNFORMATTED).unwrap();
+    let main = pkg.join("src").join("main.pud");
+
+    let out = pud().arg("fmt").arg(&pkg).arg(&extra).output().unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "mixed operands unexpectedly succeeded: {stderr}");
+    assert!(stderr.contains("cannot mix a package directory with .pud files"), "{stderr}");
+    assert!(stderr.contains(FMT_FORMS), "{stderr}");
+    assert_eq!(std::fs::read_to_string(&main).unwrap(), FMT_UNFORMATTED, "package file was modified");
+    assert_eq!(std::fs::read_to_string(&extra).unwrap(), FMT_UNFORMATTED, "file operand was modified");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn fmt_rejects_multiple_package_directories() {
+    let dir = fmt_tmp("twopkg");
+    let one = fmt_pkg(&dir, "one");
+    let two = fmt_pkg(&dir, "two");
+    let one_main = one.join("src").join("main.pud");
+    let two_main = two.join("src").join("main.pud");
+
+    let out = pud().arg("fmt").arg(&one).arg(&two).output().unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "multiple package operands unexpectedly succeeded: {stderr}");
+    assert!(stderr.contains("expected a single package directory"), "{stderr}");
+    assert!(stderr.contains(FMT_FORMS), "{stderr}");
+    assert_eq!(std::fs::read_to_string(&one_main).unwrap(), FMT_UNFORMATTED);
+    assert_eq!(std::fs::read_to_string(&two_main).unwrap(), FMT_UNFORMATTED);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn fmt_accepts_single_package() {
+    let dir = fmt_tmp("onepkg");
+    let pkg = fmt_pkg(&dir, "pkg");
+    let main = pkg.join("src").join("main.pud");
+
+    let out = pud().arg("fmt").arg(&pkg).output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(std::fs::read_to_string(&main).unwrap(), FMT_FORMATTED);
+
+    let check = pud().args(["fmt", "--check"]).arg(&pkg).output().unwrap();
+    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn fmt_accepts_multiple_files() {
+    let dir = fmt_tmp("files");
+    let a = dir.join("a.pud");
+    let b = dir.join("b.pud");
+    std::fs::write(&a, FMT_UNFORMATTED).unwrap();
+    std::fs::write(&b, FMT_UNFORMATTED).unwrap();
+
+    let out = pud().arg("fmt").arg(&a).arg(&b).output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(std::fs::read_to_string(&a).unwrap(), FMT_FORMATTED);
+    assert_eq!(std::fs::read_to_string(&b).unwrap(), FMT_FORMATTED);
+
+    let check = pud().args(["fmt", "--check"]).arg(&a).arg(&b).output().unwrap();
+    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

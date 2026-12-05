@@ -605,10 +605,19 @@ fn main() -> ExitCode {
 }
 
 fn fmt_targets(positional: &[String]) -> Result<Vec<PathBuf>, String> {
-    if !positional.is_empty() && positional.iter().all(|p| p.ends_with(".pud")) {
-        return Ok(positional.iter().map(PathBuf::from).collect());
+    let forms = "pass either a single package directory or one or more .pud files";
+    let files: Vec<&String> = positional.iter().filter(|p| p.ends_with(".pud")).collect();
+    let packages: Vec<&String> = positional.iter().filter(|p| !p.ends_with(".pud")).collect();
+    if !packages.is_empty() && !files.is_empty() {
+        return Err(format!("cannot mix a package directory with .pud files; {forms}"));
     }
-    let start = PathBuf::from(positional.first().map(|s| s.as_str()).unwrap_or("."));
+    if packages.len() > 1 {
+        return Err(format!("expected a single package directory; {forms}"));
+    }
+    if !files.is_empty() {
+        return Ok(files.into_iter().map(PathBuf::from).collect());
+    }
+    let start = PathBuf::from(packages.first().map(|s| s.as_str()).unwrap_or("."));
     let dir = find_manifest(&start).ok_or_else(|| "could not find pud.toml; pass .pud files explicitly".to_string())?;
     let src = dir.join("src");
     let mut found = Vec::new();
