@@ -1289,7 +1289,9 @@ impl Char {
     pub fn to_lower(self) -> Char {
         if self.is_upper() { __cast<U32, Char>(self.to_u32() + 32) } else { self }
     }
+    /// Returns the ASCII digit value in a radix from 2 to 36, or None if invalid.
     pub fn to_digit(self, radix: Int) -> Option<Int> {
+        if radix < 2 || radix > 36 { return None }
         let u = self.to_u32().wrap_to_int()
         let d = if u >= 48 && u <= 57 { u - 48 } else if u >= 97 && u <= 122 { u - 87 } else if u >= 65 && u <= 90 { u - 55 } else { 99 }
         if d < radix { Some(d) } else { None }
