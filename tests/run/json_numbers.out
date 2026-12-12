@@ -1,0 +1,11 @@
+01: false
+-01: false
+00.5: false
+[1, 02e3]: false
+-: false
+0: true
+-0: true
+0.1: true
+-0.01: true
+0e+02: true
+10: true
