@@ -14,6 +14,7 @@ All notable changes to Puddi are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- `std.json` rejects numbers with leading zeroes in the integer part, such as `01` and `-01`. [#16](https://github.com/puddi-lang/puddi/issues/16)
 - `Char.to_digit` returns `None` for radices outside 2 through 36. [#17](https://github.com/puddi-lang/puddi/issues/17)
 - `pud fmt` rejects mixed package-directory and `.pud` file operands instead of silently ignoring the extra operands. [#10](https://github.com/puddi-lang/puddi/issues/10)
 - The todo example returns a failing exit status when `todos.json` cannot be loaded. [#20](https://github.com/puddi-lang/puddi/issues/20)
