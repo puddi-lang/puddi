@@ -140,6 +140,25 @@ mod tests {
             Some("## Module `example`\n\nFirst paragraph.\n\nSecond paragraph.\n\n")
         );
     }
+
+    #[test]
+    fn doc_includes_public_async_functions_and_their_comments() {
+        for prefix in ["pub async fn", "export async fn"] {
+            let source = format!(
+                "// Module docs.\n/// Public docs.\n{prefix} visible() {{}}\n// Internal comment.\n/// Private docs.\nasync fn hidden() {{}}\n"
+            );
+            let expected = format!(
+                "## Module `example`\n\nModule docs.\n\n### `{prefix} visible()`\n\nPublic docs.\n\n"
+            );
+            assert_eq!(super::doc("example", &source), Some(expected));
+        }
+    }
+
+    #[test]
+    fn doc_stops_collecting_module_comments_at_a_private_async_function() {
+        let source = "/// Private docs.\nasync fn hidden() {}\n// Internal comment.\n";
+        assert_eq!(super::doc("example", source), None);
+    }
 }
 
 /// Extract documentation for public items as Markdown.
@@ -162,9 +181,13 @@ pub fn doc(module: &str, src: &str) -> Option<String> {
                     continue;
                 }
             }
-            let is_item = ["pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub type ", "pub const ", "export fn ", "fn ", "struct ", "enum ", "trait ", "impl"]
-                .iter()
-                .any(|p| t.starts_with(p));
+            let is_item = [
+                "pub fn ", "pub async fn ", "pub struct ", "pub enum ", "pub trait ",
+                "pub type ", "pub const ", "export fn ", "export async fn ", "fn ",
+                "async fn ", "struct ", "enum ", "trait ", "impl",
+            ]
+            .iter()
+            .any(|p| t.starts_with(p));
             if is_item {
                 seen_item = true;
             }
