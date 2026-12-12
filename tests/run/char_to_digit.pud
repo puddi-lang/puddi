@@ -1,0 +1,9 @@
+fn main() {
+    print('0'.to_digit(1).show())
+    print('0'.to_digit(2).show())
+    print('2'.to_digit(2).show())
+    print('Z'.to_digit(36).show())
+    print('z'.to_digit(36).show())
+    print('0'.to_digit(37).show())
+    print('!'.to_digit(100).show())
+}
