@@ -22,10 +22,11 @@ The header is the leading block of `//` comments:
 |---|---|
 | `// spec: 3.7 6.2` | sections of SPEC.md the case verifies (required) |
 | `// mode: run` | `run` (default) runs the program; `test` runs `pud test`; `reject` expects `pud check` to fail; `check` expects it to pass; `build`, `fmt` and `doc` run those commands |
-| `// exit: 101` | expected exit code (default 0) |
+| `// exit: 101` | expected exit code as a decimal integer (default 0) |
 | `// args: --target browser` | extra arguments after the path |
 | `// prog-args: greet puddi` | arguments passed to the program after `--` |
-| `// host: node` | sets `PUD_HOST`; `// env: KEY=value` sets any variable |
+| `// host: node` | sets `PUD_HOST` |
+| `// env: KEY=value` | sets a named environment variable; `KEY=` sets it to an empty value |
 | `// match: contains` | how `//>` lines are compared: `exact` (default for `run`) or `contains` |
 | `// xfail: reason` | known non-conformance: reported but not counted as a failure |
 

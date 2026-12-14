@@ -98,9 +98,21 @@ function parseCase(c) {
     switch (key) {
       case "spec": meta.spec.push(...value.split(/[\s,]+/).filter(Boolean).map((s) => s.replace(/^§/, ""))); break;
       case "mode": if (!(value in MODES)) die(`${rel(c)}: unknown mode ${value}`); meta.mode = value; break;
-      case "exit": meta.exit = parseInt(value, 10); break;
+      case "exit": {
+        const code = Number(value);
+        if (!/^[+-]?\d+$/.test(value.trim()) || !Number.isSafeInteger(code)) {
+          die(`${rel(c)}: invalid \`exit:\` header; expected a decimal integer`);
+        }
+        meta.exit = code;
+        break;
+      }
       case "host": meta.env.PUD_HOST = value; break;
-      case "env": { const i = value.indexOf("="); meta.env[value.slice(0, i)] = value.slice(i + 1); break; }
+      case "env": {
+        const equals = value.indexOf("=");
+        if (equals <= 0) die(`${rel(c)}: invalid \`env:\` header; expected NAME=value`);
+        meta.env[value.slice(0, equals)] = value.slice(equals + 1);
+        break;
+      }
       case "args": meta.args.push(...value.split(/\s+/).filter(Boolean)); break;
       case "prog-args": meta.progArgs.push(...value.split(/\s+/).filter(Boolean)); break;
       case "match": if (value !== "exact" && value !== "contains") die(`${rel(c)}: match must be exact or contains`); meta.match = value; break;
