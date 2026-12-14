@@ -1,0 +1,10 @@
+// spec: 3.7
+fn main() {
+    let one_and_a_half_bits: U32 = 0x3fc00000
+    let one_and_a_half: F32 = 1.5
+    assert_eq(F32.from_bits(one_and_a_half_bits), one_and_a_half)
+
+    // Floating-point equality treats both zeros as equal, so compare the bits.
+    let negative_zero_bits: U32 = 0x80000000
+    assert_eq(F32.from_bits(negative_zero_bits).to_bits(), negative_zero_bits)
+}
