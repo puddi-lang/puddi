@@ -320,12 +320,13 @@ impl Parser {
     fn number(self) -> Result<Json, ParseErr> {
         let start = self.pos
         if self.peek() == 45 { self.pos += 1 }
-        var digits = 0
+        let first = self.peek()
+        if first < 48 || first > 57 { return Err(self.err("expected digits")) }
+        self.pos += 1
         while self.peek() >= 48 && self.peek() <= 57 {
+            if first == 48 { return Err(self.err("leading zero in number")) }
             self.pos += 1
-            digits += 1
         }
-        if digits == 0 { return Err(self.err("expected digits")) }
         if self.peek() == 46 {
             self.pos += 1
             var frac = 0

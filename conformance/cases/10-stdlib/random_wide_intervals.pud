@@ -1,0 +1,17 @@
+// spec: 3.7 10.2
+import std.random
+
+fn main() {
+    let lo = -2147483648
+    let hi = 2147483647
+    let rng = random.Rng.new(1)
+
+    // This first draw has an offset greater than Int.MAX.
+    assert_eq(rng.int(lo, hi), 1364306792)
+    for _ in 0..16 {
+        let seeded = rng.int(lo, hi)
+        let unseeded = random.int(lo, hi)
+        assert(seeded >= lo && seeded < hi)
+        assert(unseeded >= lo && unseeded < hi)
+    }
+}

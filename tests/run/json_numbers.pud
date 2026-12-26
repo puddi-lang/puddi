@@ -1,0 +1,7 @@
+import std.json
+
+fn main() {
+    for text in ["01", "-01", "00.5", "[1, 02e3]", "-", "0", "-0", "0.1", "-0.01", "0e+02", "10"] {
+        print("{text}: {json.parse(text).is_ok()}")
+    }
+}
