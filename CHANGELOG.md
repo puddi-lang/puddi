@@ -14,6 +14,7 @@ All notable changes to Puddi are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- The conformance runner reports malformed `env:` and `exit:` headers with the case path. [#15](https://github.com/puddi-lang/puddi/issues/15)
 - `std.random.int` and `Rng.int` handle intervals wider than `Int.MAX` without overflowing. [#18](https://github.com/puddi-lang/puddi/issues/18)
 - `std.json` rejects numbers with leading zeroes in the integer part, such as `01` and `-01`. [#16](https://github.com/puddi-lang/puddi/issues/16)
 - `pud doc` keeps comments after async functions out of the module introduction. [#12](https://github.com/puddi-lang/puddi/issues/12)
