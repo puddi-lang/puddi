@@ -6,8 +6,10 @@ pub fn float() -> Float { __fmath(14, 0.0, 0.0) }
 /// A random integer in [lo, hi).
 pub fn int(lo: Int, hi: Int) -> Int {
     if hi <= lo { panic("random.int: empty range {lo}..{hi}") }
-    let span: I64 = hi - lo
-    lo + (float() * span.round_to_float()).floor().truncate_to_int()
+    let lower: I64 = lo
+    let span = hi - lower
+    let offset = (float() * span.round_to_float()).floor().truncate_to_i64()
+    (lower + offset).wrap_to_int()
 }
 
 pub fn bool() -> Bool { float() < 0.5 }
@@ -42,7 +44,9 @@ impl Rng {
     pub fn float(self) -> Float { (self.next_u64() >> 11).round_to_float() / 9007199254740992.0 }
     pub fn int(self, lo: Int, hi: Int) -> Int {
         if hi <= lo { panic("Rng.int: empty range {lo}..{hi}") }
-        let span: U64 = (hi - lo).wrap_to_u64()
-        lo + (self.next_u64() % span).wrap_to_int()
+        let lower: I64 = lo
+        let span = (hi - lower).wrap_to_u64()
+        let offset = (self.next_u64() % span).wrap_to_i64()
+        (lower + offset).wrap_to_int()
     }
 }
