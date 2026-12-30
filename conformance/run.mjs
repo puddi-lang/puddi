@@ -223,6 +223,7 @@ if (opts.list) {
   for (const c of cases) console.log(`${c.spec.join(",").padEnd(12)} ${c.mode.padEnd(7)} ${rel(c)}${c.xfail ? "  (xfail)" : ""}`);
   process.exit(0);
 }
+if (opts.filter.length && cases.length === 0) die(`no cases matched --filter ${opts.filter.join(", ")}`);
 
 const version = await exec(pud, ["version"], {}, root, 30);
 if (version.code !== 0) die(`cannot run \`${pud} version\`: ${version.stderr.trim() || "exit " + version.code}`);
