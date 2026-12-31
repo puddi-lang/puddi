@@ -36,6 +36,13 @@ fn main() {
     assert_eq(encoding.percent_decode("%E9%9B%AA+").unwrap(), "雪+".to_bytes())
     assert(encoding.percent_decode("%1x").is_err())
 
+    let big_u16 = bytes.pack_u16(0x1234, bytes.Endian.Big)
+    assert_eq(big_u16, [0x12, 0x34])
+    assert_eq(bytes.Reader.new(big_u16).read_u16(bytes.Endian.Big).unwrap(), 0x1234)
+    let little_u16 = bytes.pack_u16(0x1234, bytes.Endian.Little)
+    assert_eq(little_u16, [0x34, 0x12])
+    assert_eq(bytes.Reader.new(little_u16).read_u16(bytes.Endian.Little).unwrap(), 0x1234)
+
     let packet = bytes.pack_u32(0x89abcdef, bytes.Endian.Big)
     packet.extend(bytes.pack_u64(0xfedcba9876543210, bytes.Endian.Little))
     let reader = bytes.Reader.new(packet)
