@@ -18,6 +18,35 @@ fn conformance_suite() {
 }
 
 #[test]
+fn conformance_filter_requires_a_match_unless_listing() {
+    let runner = Path::new(env!("CARGO_MANIFEST_DIR")).join("conformance/run.mjs");
+    let pud = env!("CARGO_BIN_EXE_pud");
+    let run = |compiler: &str, args: &[&str]| {
+        Command::new("node")
+            .arg(&runner)
+            .args(["--pud", compiler])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+
+    let missing = "no-such-conformance-case";
+    let rejected = run(pud, &["--filter", missing]);
+    let stderr = String::from_utf8_lossy(&rejected.stderr);
+    assert_eq!(rejected.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains(missing), "{stderr}");
+
+    let listed = run("./missing-pud", &["--list", "--filter", missing]);
+    assert!(listed.status.success(), "{listed:?}");
+    assert!(listed.stdout.is_empty());
+
+    let case = "check_subcommand.pud";
+    let matched = run(pud, &["--filter", missing, "--filter", case]);
+    assert!(matched.status.success(), "{matched:?}");
+    assert!(String::from_utf8_lossy(&matched.stdout).contains(case));
+}
+
+#[test]
 fn conformance_validates_case_headers() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir =
