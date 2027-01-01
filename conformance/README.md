@@ -10,6 +10,8 @@ node conformance/run.mjs --strict-coverage      # also fail when a normative sec
 node conformance/run.mjs --list                 # list cases without running them
 ```
 
+With one or more `--filter` options, the runner selects cases matching any of them. If none match, it reports the filters and exits with status 2. `--list` never invokes the compiler and succeeds even when the list is empty.
+
 Other options: `--jobs <n>` (default: CPU count, at most 8), `--timeout <seconds>` per case (default 120) and `--json <file>` for a machine-readable report. `cargo test` runs the suite with `--strict-coverage` against the binary it just built. Node.js 22 or newer is required, as for `pud test`.
 
 ## Writing a case
